@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samarth AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="sidebar">
+    <div id="sidebarTop">
+      <div id="logo">Samarth<span>AI</span></div>
+      <div id="newChatBtn" onclick="newChat()">+ New Chat</div>
+      <div id="chatListLabel">Recent Chats</div>
+    </div>
+    <div id="chatList"></div>
+  </div>
+
+  <div id="main">
+
+    <div id="header">
+      <span id="headerTitle">Samarth AI</span>
+      <span id="headerStatus">
+        <span id="statusDot"></span> Online
+      </span>
+    </div>
+
+    <div id="chatBox">
+      <div id="welcomeMsg">
+        <div id="welcomeIcon">&#129302;</div>
+        <h2>Hey! I am Samarth AI</h2>
+        <p>Ask me anything. I am here to help.</p>
+      </div>
+    </div>
+
+    <div id="inputArea">
+      <input type="text" id="userInput" placeholder="Type a message..." autocomplete="off">
+      <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+
+  </div>
+
+  <div id="contextMenu">
+    <div class="ctxItem" onclick="ctxRename()">Rename</div>
+    <div class="ctxItem ctxDelete" onclick="ctxDelete()">Delete</div>
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samarth AI — Your Personal AI Assistant</title>
+  <meta name="description" content="Samarth AI is a smart, fast, and friendly AI assistant. Ask anything, get real answers instantly.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+
+    /* ========================
+       BASE
+    ======================== */
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg:       #0d0e1a;
+      --surface:  #13141f;
+      --card:     #181929;
+      --border:   rgba(255,255,255,0.07);
+      --accent:   #7c6af7;
+      --accent2:  #a78bfa;
+      --glow:     rgba(124,106,247,0.25);
+      --text:     #e8e8f0;
+      --muted:    #6b7280;
+      --green:    #4ade80;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ========================
+       NOISE OVERLAY
+    ======================== */
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ========================
+       NAV
+    ======================== */
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13,14,26,0.8);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      transition: background 0.2s, transform 0.15s !important;
+    }
+
+    .nav-cta:hover {
+      background: #6a57e8;
+      transform: translateY(-1px);
+      color: #fff !important;
+    }
+
+    /* ========================
+       HERO
+    ======================== */
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 60px 80px;
+      position: relative;
+      gap: 60px;
+    }
+
+    /* glow blob behind hero */
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 10%;
+      left: 30%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-left {
+      flex: 1;
+      max-width: 560px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124,106,247,0.12);
+      border: 1px solid rgba(124,106,247,0.3);
+      color: var(--accent2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 30px;
+      margin-bottom: 28px;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 62px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 40px;
+      max-width: 440px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 15px 32px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px var(--glow);
+    }
+
+    .btn-primary:hover {
+      background: #6a57e8;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px var(--glow);
+    }
+
+    .btn-ghost {
+      display: inline-block;
+      color: var(--muted);
+      padding: 15px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 48px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* ========================
+       HERO CHAT MOCKUP
+    ======================== */
+
+    .hero-right {
+      flex: 1;
+      max-width: 480px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chat-mockup {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px var(--border);
+    }
+
+    .mock-header {
+      background: #0f1020;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mock-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mock-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .mock-dots span:nth-child(1) { background: #ff5f57; }
+    .mock-dots span:nth-child(2) { background: #febc2e; }
+    .mock-dots span:nth-child(3) { background: #28c840; }
+
+    .mock-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: 8px;
+      font-weight: 500;
+    }
+
+    .mock-body {
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 320px;
+    }
+
+    .mock-msg {
+      display: flex;
+      opacity: 0;
+    }
+
+    .mock-msg.user-msg {
+      justify-content: flex-end;
+      animation: slideInRight 0.4s ease forwards;
+    }
+
+    .mock-msg.bot-msg {
+      animation: slideInLeft 0.4s ease forwards;
+    }
+
+    .mock-msg:nth-child(1) { animation-delay: 0.4s; }
+    .mock-msg:nth-child(2) { animation-delay: 1.2s; }
+    .mock-msg:nth-child(3) { animation-delay: 2.2s; }
+    .mock-msg:nth-child(4) { animation-delay: 3.2s; }
+    .mock-msg:nth-child(5) { animation-delay: 4.0s; }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .mock-bubble {
+      padding: 11px 16px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      max-width: 80%;
+    }
+
+    .mock-bubble.user {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .mock-bubble.bot {
+      background: #1e1f33;
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .mock-input-row {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mock-input {
+      flex: 1;
+      background: #1e1f33;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .mock-send {
+      width: 38px;
+      height: 38px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    /* Floating label */
+    .float-label {
+      position: absolute;
+      top: -14px;
+      right: 24px;
+      background: var(--accent);
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      box-shadow: 0 4px 16px var(--glow);
+      animation: floatUp 3s ease-in-out infinite;
+    }
+
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    /* ========================
+       FEATURES
+    ======================== */
+
+    .section {
+      padding: 100px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      max-width: 520px;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 480px;
+      margin-bottom: 60px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      cursor: default;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(124,106,247,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(124,106,247,0.12);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .feature-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ========================
+       HOW IT WORKS
+    ======================== */
+
+    .how-bg {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      position: relative;
+    }
+
+    .steps::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      left: calc(16.6% + 12px);
+      right: calc(16.6% + 12px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0.3;
+    }
+
+    .step {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .step-num {
+      width: 56px;
+      height: 56px;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 auto 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ========================
+       CTA BANNER
+    ======================== */
+
+    .cta-section {
+      padding: 100px 60px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-section::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(124,106,247,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 50px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .cta-section p {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+
+    /* ========================
+       FOOTER
+    ======================== */
+
+    footer {
+      padding: 30px 60px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .footer-logo span { color: var(--accent); }
+
+    footer p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ========================
+       RESPONSIVE
+    ======================== */
+
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+
+      .hero {
+        flex-direction: column;
+        padding: 100px 24px 60px;
+        text-align: center;
+        align-items: center;
+      }
+      .hero h1 { font-size: 40px; letter-spacing: -1.5px; }
+      .hero-sub { margin: 0 auto 32px; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-right { max-width: 100%; width: 100%; }
+
+      .section { padding: 60px 24px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .steps::before { display: none; }
+      .section-title { font-size: 30px; }
+
+      .how-bg { padding: 60px 24px; }
+      .cta-section { padding: 60px 24px; }
+      .cta-section h2 { font-size: 34px; }
+
+      footer { flex-direction: column; gap: 10px; text-align: center; padding: 24px; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Samarth<span>AI</span></a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="app.html" class="nav-cta">Try for free</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+
+    <div class="hero-left">
+
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Now powered by real Claude AI
+      </div>
+
+      <h1>Your smartest<br>conversation<br><span class="highlight">starts here.</span></h1>
+
+      <p class="hero-sub">
+        Samarth AI gives you real, intelligent answers instantly.
+        No fluff. No wait. Just ask.
+      </p>
+
+      <div class="hero-actions">
+        <a href="app.html" class="btn-primary">Start chatting &rarr;</a>
+        <a href="#features" class="btn-ghost">See features</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">&#60;1s</span>
+          <span class="stat-label">Response time</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">100%</span>
+          <span class="stat-label">Free to try</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">&#8734;</span>
+          <span class="stat-label">Chat history</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="hero-right">
+      <div style="position:relative;">
+        <div class="float-label">&#9889; Powered by Claude AI</div>
+        <div class="chat-mockup">
+          <div class="mock-header">
+            <div class="mock-dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="mock-title">Samarth AI &mdash; New Chat</span>
+          </div>
+          <div class="mock-body">
+            <div class="mock-msg user-msg">
+              <div class="mock-bubble user">Hey! Can you help me write a bio?</div>
+            </div>
+            <div class="mock-msg bot-msg">
+              <div class="mock-bubble bot">Of course! Tell me a bit about yourself &mdash; your name, what you do, and the tone you want.</div>
+            </div>
+            <div class="mock-msg user-msg">
+              <div class="mock-bubble user">I'm a developer building AI apps.</div>
+            </div>
+            <div class="mock-msg bot-msg">
+              <div class="mock-bubble bot">A developer turning ideas into intelligent apps &mdash; one line of code at a time. Passionate about AI, driven by impact.</div>
+            </div>
+            <div class="mock-msg user-msg">
+              <div class="mock-bubble user">That's perfect. &#128525;</div>
+            </div>
+          </div>
+          <div class="mock-input-row">
+            <div class="mock-input">Type a message...</div>
+            <div class="mock-send">&#10148;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Built different.<br>Works better.</h2>
+    <p class="section-sub">Everything you need in an AI assistant, nothing you don't.</p>
+
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">&#129504;</div>
+        <div class="feature-title">Real AI Replies</div>
+        <p class="feature-desc">Powered by Claude &mdash; not a chatbot. Every answer is thoughtful, accurate, and context-aware.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#128172;</div>
+        <div class="feature-title">Multi-Chat System</div>
+        <p class="feature-desc">Keep multiple conversations going. Switch between topics instantly without losing context.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#128190;</div>
+        <div class="feature-title">Saved Forever</div>
+        <p class="feature-desc">All chats are saved in your browser. Come back tomorrow, your conversation is right where you left it.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <div class="feature-title">Lightning Fast</div>
+        <p class="feature-desc">Responses in under a second. No loading screens, no delays, no nonsense.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#128221;</div>
+        <div class="feature-title">Rename &amp; Organise</div>
+        <p class="feature-desc">Rename chats, delete old ones, keep things tidy. Your assistant, your rules.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">&#128241;</div>
+        <div class="feature-title">Works Everywhere</div>
+        <p class="feature-desc">Fully responsive. Looks great on any screen &mdash; laptop, tablet, or phone.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-bg" id="how">
+    <div class="section" style="padding-top:80px; padding-bottom:80px;">
+
+      <div class="section-tag">How it works</div>
+      <h2 class="section-title">Three steps.<br>That's it.</h2>
+      <p class="section-sub">No sign up. No downloads. No credit card.</p>
+
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-title">Open the app</div>
+          <p class="step-desc">Click "Start chatting" and you land straight in the chat. No accounts required.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-title">Ask anything</div>
+          <p class="step-desc">Type your question, idea, or task. Samarth AI understands context and replies intelligently.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-title">Get real answers</div>
+          <p class="step-desc">Powered by Claude AI, replies are sharp, clear, and actually useful &mdash; not generic filler.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to be<br><span style="background:linear-gradient(135deg,#7c6af7,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">impressed?</span></h2>
+    <p>Join the conversation. No signup. Free forever.</p>
+    <a href="app.html" class="btn-primary" style="font-size:16px; padding:16px 40px;">Start chatting for free &rarr;</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Samarth<span>AI</span></div>
+    <p>Built with passion. Powered by Claude AI.</p>
+  </footer>
+
+</body>
+</html>
